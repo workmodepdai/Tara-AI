@@ -1,0 +1,21 @@
+graph TD
+    A[Audio Input (.aac/.flac)] --> B[Preprocessing/Normalization];
+    B --> C[VAD - Silero];
+    C -- Speech Detected --> D[Wake Word Detector - OpenWakeWord];
+    C -- No Speech --> E[Idle];
+    D -- 'Tara' Triggered --> F[STT Engine - Faster Whisper];
+    D -- No Trigger --> E;
+    F --> G[Transcript Processing];
+    G -- Starts with 'Tara' --> H[Final Command];
+    G -- Mid-sentence 'Tara' --> I[Ignored];
+    H --> J[Output Result];
+
+    subgraph Pi5_Target [Pi 5 + AI HAT+ Context]
+        C
+        D
+        B
+    end
+    
+    subgraph STT_Budget [STT Budget: 1s]
+        F
+    end

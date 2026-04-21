@@ -1,0 +1,52 @@
+# Tara AI Voice Pipeline Flow
+
+```mermaid
+graph TD
+    %% Audio Input Stage
+    Input((Audio Stream / File))
+    
+    %% Pre-processing Stage
+    subgraph Preprocessing_Stage [Preprocessing - 200ms Budget]
+        NS[RNNoise Suppression]
+        AGC[Automatic Gain Control]
+    end
+    
+    %% Trigger Stage
+    subgraph Trigger_Stage [Wake Word Detection - 100ms]
+        WW{{"'Tara' Trigger?"}}
+        Disc[Discard Chunk]
+    end
+    
+    %% VAD Stage
+    subgraph VAD_Stage [Voice Activity Detection - 50ms]
+        VAD{{"Is Speech?"}}
+        Buffer[Buffer Utterance]
+    end
+    
+    %% STT Stage
+    subgraph STT_Stage [Transcription - 1000ms Budget]
+        Whisper[Faster-Whisper Tiny]
+        Filter{{"Starts with 'Tara'?"}}
+    end
+    
+    %% Output
+    Output((Transcript Result))
+
+    %% Connections
+    Input --> NS
+    NS --> AGC
+    AGC --> WW
+    WW -- No --> Disc
+    WW -- Yes --> Buffer
+    Buffer --> VAD
+    VAD -- No --> Disc
+    VAD -- Yes --> Whisper
+    Whisper --> Filter
+    Filter -- No --> Disc
+    Filter -- Yes --> Output
+
+    %% Styling
+    style Preprocessing_Stage fill:#f9f,stroke:#333,stroke-width:2px
+    style Trigger_Stage fill:#bbf,stroke:#333,stroke-width:2px
+    style STT_Stage fill:#bfb,stroke:#333,stroke-width:2px
+```

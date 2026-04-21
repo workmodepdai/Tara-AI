@@ -1,0 +1,10 @@
+numpy
+librosa
+soundfile
+faster-whisper
+openwakeword
+silero-vad
+onnxruntime
+tqdm
+pydantic
+pyyaml
